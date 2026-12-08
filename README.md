@@ -1,10 +1,10 @@
-# Windows Audio Switch
+# BlueClip
 
-<img src="docs/app-icon.png" width="88" alt="Windows Audio Switch icon">
+<img src="docs/app-icon.png" width="88" alt="BlueClip icon">
 
 **蓝牙与有线音频，一键切换** · Switch between paired Bluetooth headphones and wired audio from the Windows tray.
 
-<img src="docs/app-screenshot.png" width="420" alt="Windows Audio Switch running on Windows with anonymized device labels">
+<img src="docs/app-screenshot.png" width="420" alt="BlueClip running on Windows with anonymized device labels">
 
 [下载 Windows 免安装版 / Download for Windows](../../releases/latest)
 
@@ -14,7 +14,7 @@
 
 **耳机已经戴上，声音还从扬声器出来？点一下，连上蓝牙耳机并把声音切过去。要换回有线耳麦，也只点一下。**
 
-如果你常在两台电脑之间切换，可以让一台电脑用蓝牙耳机，另一台用有线耳麦。两台电脑各用各的耳机，省下反复插拔和翻设置的时间。
+像 Free Clip 这种开放式耳夹耳机，戴着轻巧，放在耳朵上很容易忘了它。如果你常在两台电脑之间切换，可以让一台电脑连耳夹耳机，另一台电脑接有线耳麦，省下反复插拔和翻设置的时间。
 
 **快速上手。** 先在 Windows 设置配对耳机。打开应用，选中耳机并点「连接并切换」。插入有线耳机后可指定回退设备，再点「断开蓝牙并切回有线」。
 
@@ -24,7 +24,7 @@
 
 **Headphones on, but sound still coming from the speakers? One click connects your Bluetooth headphones and sends audio to them. One more click switches back to your wired headset.**
 
-Working across two computers? You can keep Bluetooth headphones connected to one and a wired headset plugged into the other, so you spend less time unplugging cables or digging through settings.
+Lightweight, open-ear clip-on headphones such as Free Clip can be easy to forget you are wearing. If you work across two computers, keep the clip-ons connected to one and a wired headset plugged into the other to spend less time unplugging cables or digging through settings.
 
 **Quick start.** Pair your headphones in Windows Settings. Open the app, select the headphones, and click Connect and switch (连接并切换). Select a wired fallback to use Disconnect and switch (断开蓝牙并切回有线).
 
@@ -37,9 +37,10 @@ Run in PowerShell from the repository root. 在仓库根目录打开 PowerShell�
 ```powershell
 $compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 New-Item -ItemType Directory -Force dist | Out-Null
-& $compiler /nologo /target:winexe /out:dist/WindowsAudioSwitch.exe Program.cs Audio.cs
+& $compiler /nologo /target:winexe /out:dist/BlueClip.exe Program.cs Audio.cs
 ```
 
 ## License / 许可证
 
 [MIT](LICENSE)
+
