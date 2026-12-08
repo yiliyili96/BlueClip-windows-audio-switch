@@ -1,18 +1,30 @@
 # Windows Audio Switch
 
+<img src="docs/app-icon.png" width="88" alt="Windows Audio Switch icon">
+
 **蓝牙与有线音频，一键切换** · Switch between paired Bluetooth headphones and wired audio from the Windows tray.
 
-![Windows Audio Switch cover illustration](docs/overview.png)
+<img src="docs/app-screenshot.png" width="420" alt="Windows Audio Switch running on Windows with anonymized device labels">
+
+[下载 Windows 免安装版 / Download for Windows](../../releases/latest)
 
 [简体中文](#简体中文) · [English](#english) · [Build / 构建](#build--构建) · [Releases](../../releases)
 
 ## 简体中文
+
+**耳机已经戴上，声音还从扬声器出来？点一下，连上蓝牙耳机并把声音切过去。要换回有线耳麦，也只点一下。**
+
+如果你常在两台电脑之间切换，可以让一台电脑用蓝牙耳机，另一台用有线耳麦。两台电脑各用各的耳机，省下反复插拔和翻设置的时间。
 
 **快速上手。** 先在 Windows 设置配对耳机。打开应用，选中耳机并点「连接并切换」。插入有线耳机后可指定回退设备，再点「断开蓝牙并切回有线」。
 
 关闭窗口后应用会收起到托盘。托盘左键连接已保存的耳机，右键可切回有线。使用经典蓝牙音频，实际连接速度取决于系统和设备。 需要 Windows 11。设备选择保存在本机，应用无需联网。反馈问题时请遮盖截图中的个人信息和设备 ID。
 
 ## English
+
+**Headphones on, but sound still coming from the speakers? One click connects your Bluetooth headphones and sends audio to them. One more click switches back to your wired headset.**
+
+Working across two computers? You can keep Bluetooth headphones connected to one and a wired headset plugged into the other, so you spend less time unplugging cables or digging through settings.
 
 **Quick start.** Pair your headphones in Windows Settings. Open the app, select the headphones, and click Connect and switch (连接并切换). Select a wired fallback to use Disconnect and switch (断开蓝牙并切回有线).
 
