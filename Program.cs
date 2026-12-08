@@ -69,7 +69,7 @@ internal sealed class SwitchWindow : Form
 
     public SwitchWindow(EventWaitHandle showWindow, bool configure)
     {
-        Text = "蓝牙耳机一键切换";
+        Text = "BlueClip · 蓝牙耳机切换";
         Icon = appIcon;
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 10);
