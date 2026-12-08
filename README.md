@@ -1,18 +1,26 @@
 # Windows Audio Switch
 
-Windows 11 通知区域小工具，用于连接已配对的经典蓝牙耳机并切换默认播放输出，也可以切回指定的有线设备。
+**蓝牙与有线音频，一键切换** · Switch between paired Bluetooth headphones and wired audio from the Windows tray.
 
-## 使用
+![Windows Audio Switch cover illustration](docs/overview.png)
 
-1. 在 Windows 蓝牙设置中配对耳机。
-2. 运行 WindowsAudioSwitch.exe，选择耳机并点「连接并切换」。
-3. 选择有线播放设备后，可在窗口或通知区域右键菜单点「断开蓝牙并切回有线」。
+[简体中文](#简体中文) · [English](#english) · [Build / 构建](#build--构建) · [Releases](../../releases)
 
-点窗口右上角的关闭按钮可收起到通知区域。左键单击通知区域图标可连接已保存的耳机。设备列表缺少目标时，可勾选「显示其他播放设备」并刷新。
+## 简体中文
 
-## 构建
+**快速上手。** 先在 Windows 设置配对耳机。打开应用，选中耳机并点「连接并切换」。插入有线耳机后可指定回退设备，再点「断开蓝牙并切回有线」。
 
-在此目录运行 PowerShell。
+关闭窗口后应用会收起到托盘。托盘左键连接已保存的耳机，右键可切回有线。使用经典蓝牙音频，实际连接速度取决于系统和设备。 需要 Windows 11。设备选择保存在本机，应用无需联网。反馈问题时请遮盖截图中的个人信息和设备 ID。
+
+## English
+
+**Quick start.** Pair your headphones in Windows Settings. Open the app, select the headphones, and click Connect and switch (连接并切换). Select a wired fallback to use Disconnect and switch (断开蓝牙并切回有线).
+
+Close the window to keep the app in the tray. Left-click the tray icon to connect the saved headphones, or right-click for the wired fallback. Classic Bluetooth audio is supported. Connection time depends on Windows and your hardware. Requires Windows 11. Device selections stay on your PC, and the app works offline. Remove personal information and device IDs from screenshots when reporting an issue. The app interface is in Simplified Chinese.
+
+## Build / 构建
+
+Run in PowerShell from the repository root. 在仓库根目录打开 PowerShell。
 
 ```powershell
 $compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -20,12 +28,6 @@ New-Item -ItemType Directory -Force dist | Out-Null
 & $compiler /nologo /target:winexe /out:dist/WindowsAudioSwitch.exe Program.cs Audio.cs
 ```
 
-## 兼容性与数据
-
-音频切换依赖 Windows Core Audio 和系统音频策略接口，蓝牙连接依赖经典蓝牙音频驱动。仅支持 LE Audio 的设备可能无法连接。所选设备 ID 保存在当前用户的本地应用数据目录。程序无需联网。
-
-反馈问题时，请提供 Windows 版本、复现步骤和错误码。分享日志或截图前，请遮盖用户名、设备 ID 和其他识别信息。
-
-## 许可证
+## License / 许可证
 
 [MIT](LICENSE)
