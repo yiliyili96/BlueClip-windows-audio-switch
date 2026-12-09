@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -46,6 +47,8 @@ internal static class Program
 
 internal sealed class SwitchWindow : Form
 {
+    private static readonly Color Cream = Color.FromArgb(250, 245, 235);
+    private static readonly Color Ink = Color.FromArgb(51, 39, 62);
     private static readonly string Settings = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "BluetoothHeadphones", "endpoint.txt");
@@ -53,11 +56,11 @@ internal sealed class SwitchWindow : Form
 
     private readonly Label status = new Label();
     private readonly ComboBox choices = new ComboBox();
-    private readonly Button connect = new Button();
+    private readonly Button connect = new ActionCard("连接并切换", true);
     private readonly Button refresh = new Button();
     private readonly CheckBox otherOutputs = new CheckBox();
     private readonly ComboBox wiredChoices = new ComboBox();
-    private readonly Button disconnect = new Button();
+    private readonly Button disconnect = new ActionCard("断开蓝牙并切回有线", false);
     private readonly ToolStripMenuItem trayDisconnect = new ToolStripMenuItem("断开蓝牙并切回有线");
     private readonly Label connection = new Label();
     private readonly NotifyIcon tray = new NotifyIcon();
@@ -74,32 +77,40 @@ internal sealed class SwitchWindow : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 10);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(480, 351);
+        ClientSize = new Size(520, 416);
+        BackColor = Cream;
+        ForeColor = Ink;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = true;
 
-        connection.SetBounds(18, 15, 444, 32);
+        var title = new Label { Text = "BlueClip", Font = new Font(Font.FontFamily, 23, FontStyle.Bold) };
+        title.SetBounds(23, 15, 320, 43);
+        connection.SetBounds(25, 66, 470, 24);
         connection.Font = new Font(Font, FontStyle.Bold);
-        status.SetBounds(18, 52, 444, 63);
+        status.SetBounds(25, 94, 470, 46);
         status.Text = "正在读取 Windows 播放设备…";
-        choices.SetBounds(18, 117, 444, 29);
+        var bluetoothLabel = new Label { Text = "蓝牙播放设备" };
+        bluetoothLabel.SetBounds(25, 252, 320, 21);
+        choices.SetBounds(25, 276, 470, 29);
+        choices.AccessibleName = bluetoothLabel.Text;
         choices.DropDownStyle = ComboBoxStyle.DropDownList;
-        connect.SetBounds(18, 159, 184, 34);
-        connect.Text = "连接并切换";
-        refresh.SetBounds(213, 159, 132, 34);
+        connect.SetBounds(24, 143, 230, 98);
+        disconnect.SetBounds(266, 143, 230, 98);
+        refresh.SetBounds(392, 25, 103, 32);
+        refresh.FlatStyle = FlatStyle.Flat;
+        refresh.FlatAppearance.BorderColor = Color.FromArgb(204, 188, 165);
         refresh.Text = "刷新设备";
-        otherOutputs.SetBounds(18, 198, 270, 26);
+        otherOutputs.SetBounds(25, 372, 350, 26);
         otherOutputs.Text = "显示其他播放设备";
         var wiredLabel = new Label { Text = "切回时使用的有线播放设备" };
-        wiredLabel.SetBounds(18, 234, 444, 23);
-        wiredChoices.SetBounds(18, 259, 444, 29);
+        wiredLabel.SetBounds(25, 312, 470, 21);
+        wiredChoices.SetBounds(25, 336, 470, 29);
         wiredChoices.DropDownStyle = ComboBoxStyle.DropDownList;
         wiredChoices.AccessibleName = wiredLabel.Text;
-        disconnect.SetBounds(18, 303, 228, 34);
-        disconnect.Text = trayDisconnect.Text;
         Controls.AddRange(new Control[] {
-            connection, status, choices, connect, refresh, otherOutputs, wiredLabel, wiredChoices, disconnect
+            title, connection, status, connect, disconnect, bluetoothLabel, choices, wiredLabel,
+            wiredChoices, refresh, otherOutputs
         });
         disconnect.Click += async (sender, e) => await DisconnectAndSwitchAsync();
         trayDisconnect.Click += async (sender, e) => await DisconnectAndSwitchAsync();
@@ -135,6 +146,70 @@ internal sealed class SwitchWindow : Form
             await UpdateConnectionAsync();
         };
         SetBusy(true);
+    }
+
+    private sealed class ActionCard : Button
+    {
+        private readonly bool wireless;
+
+        public ActionCard(string label, bool wireless)
+        {
+            Text = label;
+            this.wireless = wireless;
+            Cursor = Cursors.Hand;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); Invalidate(); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.Clear(Cream);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            bool hover = Enabled && ClientRectangle.Contains(PointToClient(MousePosition));
+            Color accent = wireless ? Color.FromArgb(211, 191, 243) : Color.FromArgb(242, 211, 159);
+            Tile(g, new Rectangle(1, 4, Width - 2, Height - 5), 20, Color.FromArgb(224, 211, 190));
+            Tile(g, new Rectangle(1, 1, Width - 2, Height - 5), 20,
+                hover ? accent : Color.FromArgb(255, 252, 246));
+            int x = Width / 2;
+            Color line = Enabled ? Ink : SystemColors.GrayText;
+            using (var brush = new SolidBrush(accent))
+                g.FillEllipse(brush, x - 23, 12, 46, 46);
+            using (var pen = new Pen(line, 2.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+            {
+                if (wireless)
+                    g.DrawLines(pen, new[] { new Point(x - 9, 25), new Point(x + 9, 43),
+                        new Point(x, 50), new Point(x, 20), new Point(x + 9, 28), new Point(x - 9, 45) });
+                else
+                {
+                    g.DrawLine(pen, x - 5, 22, x - 5, 29);
+                    g.DrawLine(pen, x + 5, 22, x + 5, 29);
+                    g.DrawArc(pen, x - 10, 24, 20, 18, 0, 180);
+                    g.DrawLine(pen, x - 10, 33, x + 10, 33);
+                    g.DrawLine(pen, x, 42, x, 50);
+                }
+            }
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(9, 62, Width - 18, 26), line,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(ClientRectangle, -8, -8));
+        }
+
+        private static void Tile(Graphics g, Rectangle rect, int radius, Color color)
+        {
+            using (var path = new GraphicsPath())
+            using (var brush = new SolidBrush(color))
+            {
+                int d = radius * 2;
+                path.AddArc(rect.Left, rect.Top, d, d, 180, 90);
+                path.AddArc(rect.Right - d, rect.Top, d, d, 270, 90);
+                path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
+                path.AddArc(rect.Left, rect.Bottom - d, d, d, 90, 90);
+                path.CloseFigure();
+                g.FillPath(brush, path);
+            }
+        }
     }
 
     private void ShowWindow()
