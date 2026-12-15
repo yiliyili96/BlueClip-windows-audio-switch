@@ -60,6 +60,9 @@ internal sealed class SwitchWindow : Form
     private readonly Button refresh = new Button();
     private readonly CheckBox otherOutputs = new CheckBox();
     private readonly ComboBox wiredChoices = new ComboBox();
+    private readonly ComboBox microphones = new ComboBox();
+    private readonly Label microphoneStatus = new Label();
+    private readonly Button setMicrophone = new Button();
     private readonly Button disconnect = new ActionCard("断开蓝牙并切回有线", false);
     private readonly ToolStripMenuItem trayDisconnect = new ToolStripMenuItem("断开蓝牙并切回有线");
     private readonly Label connection = new Label();
@@ -77,7 +80,7 @@ internal sealed class SwitchWindow : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 10);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(520, 416);
+        ClientSize = new Size(520, 516);
         BackColor = Cream;
         ForeColor = Ink;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -108,10 +111,23 @@ internal sealed class SwitchWindow : Form
         wiredChoices.SetBounds(25, 336, 470, 29);
         wiredChoices.DropDownStyle = ComboBoxStyle.DropDownList;
         wiredChoices.AccessibleName = wiredLabel.Text;
+        var microphoneLabel = new Label { Text = "声音输入（麦克风）" };
+        microphoneLabel.SetBounds(25, 418, 470, 22);
+        microphones.SetBounds(25, 444, 339, 29);
+        microphones.DropDownStyle = ComboBoxStyle.DropDownList;
+        microphones.AccessibleName = microphoneLabel.Text;
+        setMicrophone.SetBounds(375, 442, 120, 32);
+        setMicrophone.Text = "设为默认输入";
+        setMicrophone.FlatStyle = refresh.FlatStyle;
+        setMicrophone.FlatAppearance.BorderColor = refresh.FlatAppearance.BorderColor;
+        microphoneStatus.SetBounds(25, 481, 470, 27);
         Controls.AddRange(new Control[] {
             title, connection, status, connect, disconnect, bluetoothLabel, choices, wiredLabel,
-            wiredChoices, refresh, otherOutputs
+            wiredChoices, refresh, otherOutputs, microphoneLabel, microphones, setMicrophone, microphoneStatus
         });
+        setMicrophone.Click += async (sender, e) => await SetMicrophoneAsync();
+        microphones.SelectedIndexChanged += (sender, e) =>
+            setMicrophone.Enabled = !busy && microphones.SelectedItem != null;
         disconnect.Click += async (sender, e) => await DisconnectAndSwitchAsync();
         trayDisconnect.Click += async (sender, e) => await DisconnectAndSwitchAsync();
         AcceptButton = connect;
@@ -287,6 +303,63 @@ internal sealed class SwitchWindow : Form
         disconnect.Enabled = !busy;
         trayDisconnect.Enabled = !busy;
         wiredChoices.Enabled = !busy && wiredChoices.Items.Count > 0;
+        microphones.Enabled = !busy && microphones.Items.Count > 0;
+        setMicrophone.Enabled = !busy && microphones.SelectedItem != null;
+    }
+
+    private async Task RefreshMicrophonesAsync()
+    {
+        try
+        {
+            string defaultId = null;
+            var inputs = await Task.Run(() =>
+            {
+                using (var audio = new Audio())
+                {
+                    var available = audio.List(capture: true).OrderBy(input => input.Name).ToArray();
+                    try { defaultId = audio.DefaultId(1, capture: true); }
+                    catch (System.Runtime.InteropServices.COMException ex)
+                    {
+                        if ((uint)ex.ErrorCode != 0x80070490) throw;
+                    }
+                    return available;
+                }
+            });
+            if (IsDisposed) return;
+            microphones.Items.Clear();
+            microphones.Items.AddRange(inputs);
+            int index = Array.FindIndex(inputs, input => input.Id == defaultId);
+            microphones.SelectedIndex = index;
+            microphoneStatus.Text = index >= 0 ? "当前默认输入：" + inputs[index].Name :
+                inputs.Length == 0 ? "没有可用的麦克风。" : "请选择麦克风。";
+        }
+        catch (Exception ex)
+        {
+            if (IsDisposed) return;
+            microphones.Items.Clear();
+            microphoneStatus.Text = "读取麦克风失败。错误代码 " + Code(ex);
+        }
+    }
+
+    private async Task SetMicrophoneAsync()
+    {
+        var input = microphones.SelectedItem as Output;
+        if (busy || input == null) return;
+        SetBusy(true);
+        try
+        {
+            await Task.Run(() =>
+            {
+                using (var audio = new Audio())
+                    audio.SetDefault(input.Id, capture: true);
+            });
+            await RefreshMicrophonesAsync();
+        }
+        catch (Exception ex)
+        {
+            if (!IsDisposed) microphoneStatus.Text = "切换麦克风失败。请刷新设备后重试。错误代码 " + Code(ex);
+        }
+        finally { if (!IsDisposed) SetBusy(false); }
     }
 
     private async Task LoadAsync(bool autoConnect)
@@ -321,6 +394,7 @@ internal sealed class SwitchWindow : Form
                 using (var audio = new Audio())
                     return audio.List().OrderBy(output => output.Name).ToArray();
             });
+            await RefreshMicrophonesAsync();
             var outputs = all.Where(output => showAll || output.Bluetooth || output.Id == preferred).ToArray();
             var wired = all.Where(output => output.Active && !output.Bluetooth && output.Id != preferred).ToArray();
             wiredChoices.Items.Clear();
@@ -359,6 +433,7 @@ internal sealed class SwitchWindow : Form
         try
         {
             await Task.Run(() => ConnectAndSwitch(output.Id));
+            await RefreshMicrophonesAsync();
             try
             {
                 if (savedId != output.Id)
@@ -442,6 +517,8 @@ internal sealed class SwitchWindow : Form
                     }
                 }
             });
+            if (IsDisposed) return;
+            await RefreshMicrophonesAsync();
             if (IsDisposed) return;
             status.Text = disconnectError == null
                 ? "蓝牙已断开，当前输出为 " + wired.Name
