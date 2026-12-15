@@ -20,6 +20,8 @@
 
 关闭窗口后应用会收起到托盘。托盘左键连接已保存的耳机，右键可切回有线。使用经典蓝牙音频，实际连接速度取决于系统和设备。 需要 Windows 11。设备选择保存在本机，应用无需联网。反馈问题时请遮盖截图中的个人信息和设备 ID。
 
+在「声音输入（麦克风）」选中设备，点「设为默认输入」。这会设置 Windows 的默认麦克风和默认通信输入。连接新设备后可点「刷新设备」。
+
 ## English
 
 **Headphones on, but sound still coming from the speakers? One click connects your Bluetooth headphones and sends audio to them. One more click switches back to your wired headset.**
@@ -29,6 +31,8 @@ Lightweight, open-ear clip-on headphones such as Free Clip can be easy to forget
 **Quick start.** Pair your headphones in Windows Settings. Open the app, select the headphones, and click Connect and switch (连接并切换). Select a wired fallback to use Disconnect and switch (断开蓝牙并切回有线).
 
 Close the window to keep the app in the tray. Left-click the tray icon to connect the saved headphones, or right-click for the wired fallback. Classic Bluetooth audio is supported. Connection time depends on Windows and your hardware. Requires Windows 11. Device selections stay on your PC, and the app works offline. Remove personal information and device IDs from screenshots when reporting an issue. The app interface is in Simplified Chinese.
+
+Under 声音输入（麦克风） (Audio input), select a microphone and click 设为默认输入 (Set as default input). This sets the Windows default and communications input. Use Refresh devices after connecting new hardware.
 
 ## Build / 构建
 
