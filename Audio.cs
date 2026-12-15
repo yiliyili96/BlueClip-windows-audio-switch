@@ -21,10 +21,10 @@ internal sealed class Audio : IDisposable
         if (value != null) Marshal.ReleaseComObject(value);
     }
 
-    public List<Output> List()
+    public List<Output> List(bool capture = false)
     {
         IDeviceCollection collection;
-        devices.EnumAudioEndpoints(0, 1 | 8, out collection);
+        devices.EnumAudioEndpoints(capture ? 1 : 0, capture ? 1u : 1u | 8u, out collection);
         try
         {
             var result = new List<Output>();
@@ -40,7 +40,7 @@ internal sealed class Audio : IDisposable
                     device.GetId(out output.Id);
                     device.GetState(out output.State);
                     output.Name = Name(device);
-                    output.Bluetooth = IsBluetooth(device);
+                    output.Bluetooth = !capture && IsBluetooth(device);
                     result.Add(output);
                 }
                 finally { Release(device); }
@@ -86,10 +86,10 @@ internal sealed class Audio : IDisposable
         finally { Release(device); }
     }
 
-    public string DefaultId(int role)
+    public string DefaultId(int role, bool capture = false)
     {
         IDevice device;
-        devices.GetDefaultAudioEndpoint(0, role, out device);
+        devices.GetDefaultAudioEndpoint(capture ? 1 : 0, role, out device);
         try
         {
             string id;
@@ -99,7 +99,7 @@ internal sealed class Audio : IDisposable
         finally { Release(device); }
     }
 
-    public void SetDefault(string id)
+    public void SetDefault(string id, bool capture = false)
     {
         var policy = (IAudioPolicy)new AudioPolicy();
         try
@@ -107,7 +107,7 @@ internal sealed class Audio : IDisposable
             for (int role = 0; role < 3; role++)
             {
                 string current;
-                try { current = DefaultId(role); }
+                try { current = DefaultId(role, capture); }
                 catch (COMException ex)
                 {
                     if ((uint)ex.ErrorCode != 0x80070490) throw;
@@ -117,8 +117,9 @@ internal sealed class Audio : IDisposable
                     Marshal.ThrowExceptionForHR(policy.SetDefaultEndpoint(id, role));
             }
             for (int role = 0; role < 3; role++)
-                if (DefaultId(role) != id)
-                    throw new InvalidOperationException("Windows 未确认默认播放设备已切换。");
+                if (DefaultId(role, capture) != id)
+                    throw new InvalidOperationException(capture
+                        ? "Windows 未确认默认麦克风已切换。" : "Windows 未确认默认播放设备已切换。");
         }
         finally { Release(policy); }
     }
