@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+[assembly: System.Reflection.AssemblyFileVersion("1.1.1.0")]
 internal static class Program
 {
     [STAThread]
@@ -69,7 +70,7 @@ internal sealed class SwitchWindow : Form
     private readonly NotifyIcon tray = new NotifyIcon();
     private readonly ContextMenuStrip trayMenu = new ContextMenuStrip();
     private readonly System.Windows.Forms.Timer monitor = new System.Windows.Forms.Timer();
-    private readonly Icon appIcon = (Icon)SystemIcons.Application.Clone();
+    private readonly Icon appIcon = new Icon(typeof(SwitchWindow), "BlueClip.ico");
     private bool busy, checking, exiting;
     private string savedId;
 

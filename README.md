@@ -36,13 +36,13 @@ Under 声音输入（麦克风） (Audio input), select a microphone and click �
 
 ## Build / 构建
 
-Run in PowerShell from the repository root. 在仓库根目录打开 PowerShell。
+**一键编译**　下载本版 Source code (zip)，右键「全部解压」，进入含 Program.cs 的文件夹，双击 **build.cmd**。成功后会自动打开文件夹并选中 **dist\BlueClip.exe**。无需安装 Visual Studio，脚本使用 Windows 自带的 .NET Framework 4.x 编译器，离线即可构建。
 
-```powershell
-$compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-New-Item -ItemType Directory -Force dist | Out-Null
-& $compiler /nologo /target:winexe /out:dist/BlueClip.exe Program.cs Audio.cs
-```
+**One-click build**　Extract the entire source ZIP and double-click **build.cmd** next to Program.cs. Explorer selects **dist\BlueClip.exe** when the build succeeds. Uses the .NET Framework 4.x compiler offline. For automation run `build.cmd --quiet`.
+
+升级时先从托盘退出旧版。如果任务栏仍显示旧图标，请取消固定旧快捷方式，再固定新版 EXE。
+
+Exit the old copy from the tray before upgrading. If Windows retains the old icon, unpin the old shortcut and pin the new EXE.
 
 ## License / 许可证
 
